@@ -46,9 +46,12 @@ def load_listings(path: Path) -> list[Listing]:
     return listings
 
 
+def sentences(description: str) -> list[str]:
+    return re.split(r"(?<=[.!?])\s+", description.strip())
+
+
 def excerpt(description: str, query_terms: set[str]) -> str:
-    sentences = re.split(r"(?<=[.!?])\s+", description.strip())
-    return max(sentences, key=lambda sentence: len(query_terms.intersection(tokens(sentence))))
+    return max(sentences(description), key=lambda sentence: len(query_terms.intersection(tokens(sentence))))
 
 
 class SearchIndex:
@@ -56,32 +59,38 @@ class SearchIndex:
 
     def __init__(self, listings: list[Listing]):
         self.listings = tuple(listings)
-        self.documents = [
+        documents = [
             Counter(tokens(f"{item.name} {item.city} {item.description}")) for item in listings
         ]
-        self.lengths = [sum(document.values()) for document in self.documents]
-        self.mean_length = sum(self.lengths) / max(len(listings), 1) or 1.0
-        frequencies = Counter(term for doc in self.documents for term in doc)
-        self.idf = {
+        lengths = [sum(document.values()) for document in documents]
+        mean_length = sum(lengths) / max(len(listings), 1) or 1.0
+        frequencies = Counter(term for doc in documents for term in doc)
+        idf = {
             term: math.log1p((len(listings) - count + 0.5) / (count + 0.5))
             for term, count in frequencies.items()
         }
 
+        # Single-term contributions are independent of the query and can be shared
+        # by both the CLI and the prebuilt index for the static browser demo.
+        self.term_weights = []
+        for document, length in zip(documents, lengths):
+            normalizer = 1.2 * (0.25 + 0.75 * length / mean_length)
+            self.term_weights.append({
+                term: idf[term] * count * 2.2 / (count + normalizer)
+                for term, count in document.items()
+            })
+
     def search(self, query: str, *, city=None, max_rent=None, bedrooms=None, limit=3):
         terms = set(tokens(query))
         matches = []
-        for item, document, length in zip(self.listings, self.documents, self.lengths):
+        for item, weights in zip(self.listings, self.term_weights):
             if city is not None and item.city.casefold() != city.strip().casefold():
                 continue
             if max_rent is not None and item.rent_inr > max_rent:
                 continue
             if bedrooms is not None and item.bedrooms != bedrooms:
                 continue
-            normalizer = 1.2 * (0.25 + 0.75 * length / self.mean_length)
-            score = sum(
-                self.idf[t] * document[t] * 2.2 / (document[t] + normalizer)
-                for t in sorted(terms.intersection(document))
-            )
+            score = sum(weights[t] for t in sorted(terms.intersection(weights)))
             if score > 0:
                 matches.append((score, item))
         matches.sort(key=lambda match: (-match[0], match[1].id))

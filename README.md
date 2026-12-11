@@ -2,6 +2,8 @@
 
 Find a rental by feature, city, bedroom count, and monthly budget. Each result quotes one sentence from its listing so you can see what matched. The bundled catalogue contains six fictional rentals in Coimbatore, Bengaluru, and Chennai.
 
+[Open the interactive rental search](https://maheshreddy636.github.io/real-estate-rag-search/) · [Try the courtyard example](https://maheshreddy636.github.io/real-estate-rag-search/?q=garden&city=Coimbatore&beds=2&rent=18000)
+
 ## Try a search
 
 From the repository root, run the following with Python 3.9 or newer. The project uses the standard library and runs offline.
@@ -28,3 +30,19 @@ python -m unittest discover -s tests -v
 ```
 
 The tests cover ranking, budget boundaries, exact quotations, tie-breaking, missing matches, malformed catalogues, and JSON output. [Implementation notes](docs/architecture.md)
+
+## Browser demo
+
+The static site in `docs/` runs in the browser. Share the address after a search to preserve its keywords and filters. The Python index builder exports the BM25 weights for each listing and the terms in each source sentence. Both interfaces use the same catalogue. The CLI limits results to three by default, while the browser shows every match.
+
+After editing the data or ranking formula, rebuild the browser index and preview the site locally.
+
+```sh
+python -m src.build_demo
+python -m unittest discover -s tests -v
+python -m http.server 8000 --directory docs
+```
+
+Open `http://localhost:8000`. With Node.js 18 or newer installed, the test suite also compares the browser’s rankings and quotations with Python for every word in the catalogue and a set of filtered and unmatched searches.
+
+The header photograph is illustrative. [Rachel Claire on Pexels](https://www.pexels.com/photo/cozy-contemporary-lounge-with-sofa-and-pillows-5490356/). The display typeface is [Instrument Serif](docs/assets/OFL-Instrument-Serif.txt).

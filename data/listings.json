@@ -1,0 +1,8 @@
+[
+  {"id":"CBE-01","name":"Courtyard Flat","city":"Coimbatore","bedrooms":2,"rent_inr":18000,"description":"The shaded courtyard has bicycle parking. A covered balcony looks onto the shared garden."},
+  {"id":"CBE-02","name":"Station Studio","city":"Coimbatore","bedrooms":1,"rent_inr":12500,"description":"The studio is within walking distance of the railway station. A desk fits beside the east window."},
+  {"id":"CBE-03","name":"Orchard House","city":"Coimbatore","bedrooms":3,"rent_inr":26000,"description":"Pets are welcome in the fenced garden. The house has covered parking."},
+  {"id":"BLR-01","name":"Metro Loft","city":"Bengaluru","bedrooms":1,"rent_inr":22000,"description":"A footpath connects the building to the metro station. A lift serves every floor."},
+  {"id":"BLR-02","name":"Lakeside Flat","city":"Bengaluru","bedrooms":2,"rent_inr":30000,"description":"The balcony overlooks a lake. Bicycle parking is available in the basement."},
+  {"id":"CHE-01","name":"Seaside Terrace","city":"Chennai","bedrooms":2,"rent_inr":24500,"description":"A private terrace faces the sea. The kitchen opens into a shaded dining area."}
+]

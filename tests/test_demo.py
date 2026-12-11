@@ -16,6 +16,7 @@ class DemoTests(unittest.TestCase):
     def test_published_index_is_current(self):
         expected = build_demo_index(self.listings)
         self.assertEqual(len(self.demo["listings"]), len(expected["listings"]))
+        self.assertEqual(self.demo["stop_words"], expected["stop_words"])
         for actual, wanted in zip(self.demo["listings"], expected["listings"]):
             self.assertEqual({k: v for k, v in actual.items() if k != "weights"},
                              {k: v for k, v in wanted.items() if k != "weights"})
@@ -37,6 +38,10 @@ class DemoTests(unittest.TestCase):
             {"query": "garden", "city": "Coimbatore", "bedrooms": 2, "maxRent": 17999},
             {"query": "balcony", "city": "Bengaluru"}, {"query": "sea", "maxRent": 0},
         ])
+        cases.extend({"query": q, "requireAll": True} for q in [
+            "private garden", "the covered parking", "the and", "garden neverindexed",
+            "balcony", "garden garden", "covered garden", "ſtation",
+        ])
         result = subprocess.run(["node", "tests/run_browser_search.mjs"], cwd=ROOT,
                                 input=json.dumps(cases), capture_output=True, text=True, check=True)
         actual = json.loads(result.stdout)
@@ -44,5 +49,6 @@ class DemoTests(unittest.TestCase):
         for case, hits in zip(cases, actual):
             with self.subTest(case=case):
                 expected = index.search(case["query"], city=case.get("city"), bedrooms=case.get("bedrooms"),
-                                        max_rent=case.get("maxRent"), limit=len(self.listings))
+                                        max_rent=case.get("maxRent"), limit=len(self.listings),
+                                        require_all=case.get("requireAll", False))
                 self.assertEqual(hits, [[item["id"], item["evidence"]] for item in expected])

@@ -33,6 +33,13 @@ class SearchTests(unittest.TestCase):
         self.assertEqual(self.index.search("garden", max_rent=17999, bedrooms=2), [])
         self.assertEqual(SearchIndex([]).search("garden"), [])
 
+    def test_all_words_requires_each_nonstopword(self):
+        self.assertEqual(self.index.search("private garden", require_all=True), [])
+        self.assertTrue(self.index.search("private garden"))
+        self.assertEqual([hit["id"] for hit in self.index.search("the bicycle parking", require_all=True)],
+                         ["BLR-02", "CBE-01"])
+        self.assertEqual(self.index.search("balcony nowhere", require_all=True), [])
+
     def test_stable_ties_and_limit(self):
         rows = [Listing(i, "Flat", "City", 2, 100, "With a balcony.") for i in ("B", "A")]
         self.assertEqual(SearchIndex(rows).search("balcony", limit=1)[0]["id"], "A")

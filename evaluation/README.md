@@ -1,5 +1,7 @@
 # Rental search evaluation
 
+Matching mode: Any search word.
+
 Each query runs against the six bundled listings with a result limit of 3. The expected IDs in [queries.json](queries.json) describe which listings satisfy the entire request, including its filters.
 
 | Measure | Result |

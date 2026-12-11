@@ -13,6 +13,7 @@ def main():
     parser.add_argument("--max-rent", type=int, help="Inclusive monthly budget in INR")
     parser.add_argument("--bedrooms", type=int, help="Exact bedroom count")
     parser.add_argument("--limit", type=int, default=3)
+    parser.add_argument("--all-words", action="store_true", help="Require every search word after stop-word removal")
     parser.add_argument("--json", action="store_true", help="Emit a JSON array")
     parser.add_argument("--data", type=Path, default=Path(__file__).resolve().parents[1] / "data/listings.json")
     args = parser.parse_args()
@@ -23,7 +24,7 @@ def main():
     except (OSError, ValueError) as error:
         parser.error(str(error))
     hits = index.search(args.query, city=args.city, max_rent=args.max_rent,
-                        bedrooms=args.bedrooms, limit=args.limit)
+                        bedrooms=args.bedrooms, limit=args.limit, require_all=args.all_words)
     if args.json:
         print(json.dumps(hits, indent=2, ensure_ascii=False))
     elif not hits:

@@ -1,7 +1,7 @@
 import { search } from "./search.mjs";
 
 const form = document.getElementById("filters");
-const { q, city, beds, rent } = form.elements;
+const { q, city, beds, rent, all: allWords } = form.elements;
 const list = document.getElementById("list");
 const count = document.getElementById("count");
 const formatRent = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
@@ -35,12 +35,13 @@ function readLocation() {
     const value = args.get(field.name);
     field.value = Array.from(field.options).some(option => option.value === value) ? value : "";
   }
+  allWords.checked = args.get("all") === "1";
   const amount = args.get("rent");
   rent.value = amount && /^\d+$/.test(amount) && Number.isSafeInteger(Number(amount)) ? amount : "";
 }
 
 function showResults() {
-  const hits = search(index, q.value, { city: city.value,
+  const hits = search(index, q.value, { city: city.value, requireAll: allWords.checked,
     bedrooms: beds.value === "" ? null : Number(beds.value),
     maxRent: rent.value === "" ? null : Number(rent.value) });
   count.textContent = hits.length + (hits.length === 1 ? " match" : " matches");
@@ -58,6 +59,7 @@ function submitSearch() {
   for (const field of [q, city, beds, rent]) {
     if (field.value !== "") url.searchParams.set(field.name, field.value);
   }
+  if (allWords.checked) url.searchParams.set("all", "1");
   if (url.href !== location.href) history.pushState(null, "", url);
   showResults();
 }

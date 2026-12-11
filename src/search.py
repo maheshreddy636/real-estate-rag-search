@@ -9,9 +9,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 
+STOP_WORDS = frozenset({"a", "an", "and", "are", "for", "in", "is", "of", "the", "to", "with"})
+
+
 def tokens(text: str) -> list[str]:
-    stop_words = {"a", "an", "and", "are", "for", "in", "is", "of", "the", "to", "with"}
-    return [word for word in re.findall(r"[^\W_]+", text.casefold()) if word not in stop_words]
+    return [word for word in re.findall(r"[^\W_]+", text.casefold()) if word not in STOP_WORDS]
 
 
 @dataclass(frozen=True)
@@ -80,7 +82,7 @@ class SearchIndex:
                 for term, count in document.items()
             })
 
-    def search(self, query: str, *, city=None, max_rent=None, bedrooms=None, limit=3):
+    def search(self, query: str, *, city=None, max_rent=None, bedrooms=None, limit=3, require_all=False):
         terms = set(tokens(query))
         matches = []
         for item, weights in zip(self.listings, self.term_weights):
@@ -89,6 +91,8 @@ class SearchIndex:
             if max_rent is not None and item.rent_inr > max_rent:
                 continue
             if bedrooms is not None and item.bedrooms != bedrooms:
+                continue
+            if require_all and not terms.issubset(weights):
                 continue
             score = sum(weights[t] for t in sorted(terms.intersection(weights)))
             if score > 0:

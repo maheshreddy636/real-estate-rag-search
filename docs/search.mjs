@@ -1,7 +1,8 @@
 // BM25 weights and sentence terms come from the Python index builder.
-export function search(index, query, { city = "", bedrooms = null, maxRent = null } = {}) {
+export function search(index, query, { city = "", bedrooms = null, maxRent = null, requireAll = false } = {}) {
   const folded = Array.from(query, char => index.casefold[char] ?? char.toLowerCase()).join("");
-  const terms = [...new Set(folded.match(/[\p{L}\p{N}]+/gu) ?? [])].sort();
+  const words = folded.match(/[\p{L}\p{N}]+/gu) ?? [];
+  const terms = [...new Set(words.filter(word => !index.stop_words.includes(word)))].sort();
   const hits = [];
 
   for (const row of index.listings) {
@@ -9,6 +10,7 @@ export function search(index, query, { city = "", bedrooms = null, maxRent = nul
     if (bedrooms !== null && row.bedrooms !== bedrooms) continue;
     if (maxRent !== null && row.rent_inr > maxRent) continue;
 
+    if (requireAll && !terms.every(term => Object.hasOwn(row.weights, term))) continue;
     let score = 0;
     for (const term of terms) {
       if (Object.hasOwn(row.weights, term)) score += row.weights[term];

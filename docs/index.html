@@ -42,11 +42,12 @@
             </div>
             <label for="rent">Maximum monthly rent</label>
             <div class="money-input"><span aria-hidden="true">₹</span><input id="rent" name="rent" aria-label="Maximum monthly rent in Indian rupees" type="number" inputmode="numeric" min="0" step="1" placeholder="No limit"></div>
+            <label class="match-option"><input type="checkbox" name="all" value="1"> Match all search words</label>
             <button class="submit" type="submit" disabled>Search listings <span aria-hidden="true">→</span></button>
           </form>
           <details class="method">
             <summary>How results are ranked</summary>
-            <p>Filters set eligibility. BM25 ranks matching words in each listing’s name, city, and description. A rarer word generally carries more weight.</p>
+            <p>Filters set eligibility. BM25 ranks matching words in each listing’s name, city, and description. A rarer word generally carries more weight. Select “Match all search words” to require every indexed query word in the same listing. The search ignores common words such as “the” and “with”.</p>
             <p>The quotation is the sentence with the most matching words. A match on the name or city alone shows the first sentence.</p>
           </details>
         </section>

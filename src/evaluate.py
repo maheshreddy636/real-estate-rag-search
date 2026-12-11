@@ -16,7 +16,7 @@ def score_query(retrieved, relevant):
             "recall": len(set(retrieved) & set(relevant)) / len(relevant)}
 
 
-def evaluate(cases, listings, limit):
+def evaluate(cases, listings, limit, require_all=False):
     if limit < 1:
         raise ValueError("Choose a positive result limit.")
     known = {item.id for item in listings}
@@ -26,13 +26,13 @@ def evaluate(cases, listings, limit):
         relevant = case["relevant"]
         if set(relevant) - known or len(relevant) != len(set(relevant)):
             raise ValueError(f"Unknown or repeated listing ID for {case['query']!r}.")
-        hits = index.search(case["query"], **case.get("filters", {}), limit=limit)
+        hits = index.search(case["query"], **case.get("filters", {}), limit=limit, require_all=require_all)
         retrieved = [hit["id"] for hit in hits]
         results.append({**case, "retrieved": retrieved, **score_query(retrieved, relevant)})
     positive = [r for r in results if r["relevant"]]
     empty = [r for r in results if not r["relevant"]]
     return {
-        "limit": limit, "answerable": len(positive), "unanswerable": len(empty),
+        "limit": limit, "require_all": require_all, "answerable": len(positive), "unanswerable": len(empty),
         "mean_reciprocal_rank": sum(r["reciprocal_rank"] for r in positive) / len(positive) if positive else None,
         "mean_recall": sum(r["recall"] for r in positive) / len(positive) if positive else None,
         "correct_empty": sum(r["correct_empty"] for r in empty), "results": results,
@@ -41,7 +41,8 @@ def evaluate(cases, listings, limit):
 
 def markdown(report):
     k = report["limit"]
-    lines = ["# Rental search evaluation", "",
+    mode = "All search words" if report["require_all"] else "Any search word"
+    lines = ["# Rental search evaluation", "", f"Matching mode: {mode}.", "",
              f"Each query runs against the six bundled listings with a result limit of {k}. "
              "The expected IDs in [queries.json](queries.json) describe which listings satisfy "
              "the entire request, including its filters.", "",
@@ -72,11 +73,12 @@ def markdown(report):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, default=3)
+    parser.add_argument("--all-words", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     cases = json.loads((ROOT / "evaluation/queries.json").read_text(encoding="utf-8"))
     try:
-        report = evaluate(cases, load_listings(ROOT / "data/listings.json"), args.limit)
+        report = evaluate(cases, load_listings(ROOT / "data/listings.json"), args.limit, require_all=args.all_words)
     except ValueError as error:
         parser.error(str(error))
     if args.json:

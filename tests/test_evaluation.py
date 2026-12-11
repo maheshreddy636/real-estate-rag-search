@@ -24,5 +24,8 @@ class RetrievalEvaluationTests(unittest.TestCase):
 
     def test_report_can_be_reproduced(self):
         cases = json.loads((ROOT / "evaluation/queries.json").read_text())
-        result = evaluate(cases, load_listings(ROOT / "data/listings.json"), 3)
-        self.assertEqual(markdown(result), (ROOT / "evaluation/README.md").read_text())
+        listings = load_listings(ROOT / "data/listings.json")
+        for require_all, filename in [(False, "README.md"), (True, "all-words.md")]:
+            with self.subTest(require_all=require_all):
+                result = evaluate(cases, listings, 3, require_all=require_all)
+                self.assertEqual(markdown(result), (ROOT / "evaluation" / filename).read_text())

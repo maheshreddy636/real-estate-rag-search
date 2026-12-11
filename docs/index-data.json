@@ -1,4 +1,17 @@
 {
+  "stop_words": [
+    "a",
+    "an",
+    "and",
+    "are",
+    "for",
+    "in",
+    "is",
+    "of",
+    "the",
+    "to",
+    "with"
+  ],
   "casefold": {
     "µ": "μ",
     "ß": "ss",

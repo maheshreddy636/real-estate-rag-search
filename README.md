@@ -17,7 +17,7 @@ python -m src.app "garden" --city Coimbatore --bedrooms 2 --max-rent 18000
   A covered balcony looks onto the shared garden.
 ```
 
-Use `--json` for machine-readable output, `--limit` to change the result count, or `--data path/to/listings.json` to supply a catalogue in the [sample format](data/listings.json). Use the numeric flags for constraints such as a budget or bedroom count.
+Use `--all-words` to require every search word after stop-word removal. The browser offers the same option and preserves it in shared links. Use `--json` for machine-readable output, `--limit` to change the result count, or `--data path/to/listings.json` to supply a catalogue in the [sample format](data/listings.json). Use the numeric flags for constraints such as a budget or bedroom count.
 
 ## How matching works
 
@@ -50,3 +50,9 @@ The header photograph is illustrative. [Rachel Claire on Pexels](https://www.pex
 ## How well does it retrieve?
 
 [Inspect the 16-query evaluation](evaluation/README.md) to see expected and retrieved listing IDs, including synonym misses and an unsupported feature combination. Reproduce the table with `python -m src.evaluate`, or compare cutoffs with `python -m src.evaluate --limit 1 --json`.
+
+[Compare the all-words results](evaluation/all-words.md) with the default ranking. For `private garden`, requiring both words removes three partial matches. On these 16 queries it correctly returns no results for all four unanswerable requests, while mean recall at three falls from 0.833 to 0.750. The stricter mode also rejects “desk by the window” because its source says “desk fits beside the east window.”
+
+```sh
+python -m src.evaluate --all-words
+```

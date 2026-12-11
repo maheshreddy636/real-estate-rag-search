@@ -50,6 +50,8 @@ input::placeholder { color: #667268; }
 .examples { justify-content: flex-start; flex-wrap: wrap; gap: .5rem; margin: 5px 0 15px; font-size: .76rem; color: var(--muted); }
 .examples button { background: transparent; color: var(--pine); text-decoration: underline; text-underline-offset: .2em; border: 0; padding: 5px 1px; }
 .pair { display: grid; grid-template-columns: 1.5fr 1fr; gap: 12px; margin-bottom: 17px; }
+.match-option { display: flex; align-items: center; gap: 9px; margin: 14px 0 0; font-weight: 500; cursor: pointer; }
+.match-option input { width: 18px; height: 18px; margin: 0; accent-color: var(--ink); }
 .money-input { position: relative; }
 .money-input span { position: absolute; left: 12px; top: 11px; color: var(--muted); }
 .money-input input { padding-left: 30px; }

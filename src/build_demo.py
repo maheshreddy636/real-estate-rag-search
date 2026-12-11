@@ -4,7 +4,7 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from .search import SearchIndex, load_listings, sentences, tokens
+from .search import STOP_WORDS, SearchIndex, load_listings, sentences, tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "data" / "listings.json"
@@ -30,7 +30,7 @@ def build_demo_index(listings):
                 for sentence in sentences(listing.description)
             ],
         })
-    return {"casefold": casefold, "listings": records}
+    return {"stop_words": sorted(STOP_WORDS), "casefold": casefold, "listings": records}
 
 
 if __name__ == "__main__":

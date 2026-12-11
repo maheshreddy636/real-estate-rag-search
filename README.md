@@ -46,3 +46,7 @@ python -m http.server 8000 --directory docs
 Open `http://localhost:8000`. With Node.js 18 or newer installed, the test suite also compares the browser’s rankings and quotations with Python for every word in the catalogue and a set of filtered and unmatched searches.
 
 The header photograph is illustrative. [Rachel Claire on Pexels](https://www.pexels.com/photo/cozy-contemporary-lounge-with-sofa-and-pillows-5490356/). The display typeface is [Instrument Serif](docs/assets/OFL-Instrument-Serif.txt).
+
+## How well does it retrieve?
+
+[Inspect the 16-query evaluation](evaluation/README.md) to see expected and retrieved listing IDs, including synonym misses and an unsupported feature combination. Reproduce the table with `python -m src.evaluate`, or compare cutoffs with `python -m src.evaluate --limit 1 --json`.

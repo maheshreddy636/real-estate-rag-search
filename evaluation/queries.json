@@ -1,0 +1,18 @@
+[
+  {"query":"balcony", "relevant":["CBE-01","BLR-02"]},
+  {"query":"bicycle parking", "relevant":["CBE-01","BLR-02"]},
+  {"query":"station", "relevant":["CBE-02","BLR-01"]},
+  {"query":"garden", "relevant":["CBE-01","CBE-03"]},
+  {"query":"covered parking", "relevant":["CBE-03"]},
+  {"query":"private terrace", "relevant":["CHE-01"]},
+  {"query":"desk by the window", "relevant":["CBE-02"]},
+  {"query":"lift", "filters":{"city":"Bengaluru"}, "relevant":["BLR-01"]},
+  {"query":"garden", "filters":{"bedrooms":2,"max_rent":18000}, "relevant":["CBE-01"]},
+  {"query":"balcony", "filters":{"city":"Bengaluru","max_rent":30000}, "relevant":["BLR-02"]},
+  {"query":"elevator", "relevant":["BLR-01"]},
+  {"query":"allows dogs", "relevant":["CBE-03"]},
+  {"query":"swimming pool", "relevant":[]},
+  {"query":"garden", "filters":{"max_rent":17999}, "relevant":[]},
+  {"query":"terrace", "filters":{"city":"Coimbatore"}, "relevant":[]},
+  {"query":"private garden", "relevant":[]}
+]
